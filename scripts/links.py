@@ -2,25 +2,31 @@
 """艺术时间轴：检查简介格式、把 data-wiki 标记换成图片链接。规则见 ../加内容规范.md 第 5、6 节。
 
 用法（需要 gh 已登录、能用 curl）：
-  python3 scripts/links.py check     # 检查格式，列出 needsLink 条目和没换掉的 data-wiki 标记（只读）
+  python3 scripts/links.py check     # 检查格式，列出 needsLink 条目、没换掉的 data-wiki 标记、编号对不上的 data-ref（只读）
   python3 scripts/links.py resolve   # 把 data-wiki 标记换成图片链接，写回 data 分支并读回确认
 """
 import base64, html, json, re, subprocess, sys, time, urllib.parse
 
 REPO = '33-huang/art-timeline'
-FILES = ['movements.json', 'artists.json']
+FILES = ['movements.json', 'artists.json', 'glossary.json']   # glossary.json = 名词解释（2026-11-30 起）
 UA = 'timeline-notes/1.0 (personal study tool)'
 WIKI = re.compile(r'<a data-wiki="([^"]+)">(.*?)</a>')
+REF = re.compile(r'<a\s+data-ref="([^"]+)"\s*>')
 ALLOWED = {'p', 'b', 'ul', 'li', 'a'}
 
 
 def get(f):
-    r = json.loads(subprocess.check_output(['gh', 'api', f'repos/{REPO}/contents/{f}?ref=data']))
+    p = subprocess.run(['gh', 'api', f'repos/{REPO}/contents/{f}?ref=data'], capture_output=True)
+    if p.returncode != 0:
+        if f == 'glossary.json' and b'404' in p.stdout + p.stderr:
+            return [], None   # 还没有名词解释文件
+        raise RuntimeError(p.stderr.decode())
+    r = json.loads(p.stdout)
     return json.loads(base64.b64decode(r['content'])), r['sha']
 
 
 def put(f, data, sha, msg):
-    body = {'message': msg, 'branch': 'data', 'sha': sha,
+    body = {'message': msg, 'branch': 'data', **({'sha': sha} if sha else {}),
             'content': base64.b64encode((json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()).decode()}
     subprocess.run(['gh', 'api', '-X', 'PUT', f'repos/{REPO}/contents/{f}', '--input', '-'],
                    input=json.dumps(body).encode(), check=True, stdout=subprocess.DEVNULL)
@@ -61,8 +67,10 @@ def images(titles, size=1600):
 
 def check():
     bad = 0
+    all_data = {f: get(f)[0] for f in FILES}
+    ids = {x['id'] for d in all_data.values() for x in d}
     for f in FILES:
-        data, _ = get(f)
+        data = all_data[f]
         for x in data:
             d = x.get('description', '')
             probs = []
@@ -75,6 +83,8 @@ def check():
             marks = WIKI.findall(d)
             if marks: probs.append(f'{len(marks)} 个 data-wiki 标记待换')
             if x.get('needsLink'): probs.append('needsLink')
+            broken = [r for r in REF.findall(d) if r not in ids]
+            if broken: probs.append(f'data-ref 编号对不上 {broken}')
             if probs:
                 bad += 1
                 print(f"{f} {x['id']} {x['zh']}: {'；'.join(probs)}")
@@ -87,6 +97,8 @@ def resolve():
         titles = [t for x in data for t, _ in WIKI.findall(x.get('description', ''))]
         if not titles:
             print(f'{f}: 没有 data-wiki 标记'); continue
+        if sha is None:
+            print(f'{f}: 文件还不存在'); continue
         found, miss = images(titles), []
 
         def sub(m):

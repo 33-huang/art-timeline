@@ -9,7 +9,7 @@ import { MovementEditForm, ArtistEditForm } from './detail/Forms'
 export default function DetailCard({
   mode, selected, movements, artists, onClose, hasToken, onSave,
   adding, onAdd, onDelete, pinPos, cardRef,
-  notes, showPrivate, onShowPrivate, onSaveNote,
+  notes, showPrivate, onShowPrivate, onSaveNote, onBack,
 }) {
   const [editing, setEditing] = useState(false)
   const [editingModId, setEditingModId] = useState(null)
@@ -312,6 +312,7 @@ export default function DetailCard({
 
     return (
       <>
+        {onBack && !editing && <button onClick={onBack} className="card-back">‹ 返回</button>}
         {type === 'movement'
           ? <MovementView data={data} artists={artists} />
           : <ArtistView data={data} movements={movements} />}

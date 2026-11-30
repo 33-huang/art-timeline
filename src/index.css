@@ -563,3 +563,94 @@ a[data-ext] { cursor: pointer; text-decoration-style: dashed; }
   text-decoration: none;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+/* ══ 名词解释 / 条目跳转（简介里的 data-ref）══════════════════
+   三种可点的词要分得开：带图的词=细实线、版权期内链美术馆=虚线、
+   名词解释=淡色点线、跳到时间轴条目=实线 + 小 › */
+a.ref-gl, a.ref-item { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a.ref-gl {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--text-faint);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+a.ref-item {
+  text-decoration: underline solid;
+  text-decoration-color: var(--text-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a.ref-item::after {
+  content: '›';
+  display: inline-block;
+  margin-left: 1px;
+  color: var(--text-faint);
+  text-decoration: none;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+a.ref-gl:active, a.ref-item:active { background: var(--grid-major); border-radius: 2px; }
+
+/* 名词解释小卡片 */
+.gl-overlay { position: fixed; inset: 0; z-index: 90; }
+.gl-overlay.modal { background: rgba(0,0,0,.28); animation: m-fade .15s ease; }
+.gl-card {
+  position: fixed;
+  z-index: 91;
+  background: var(--tip-bg);
+  color: var(--text);
+  border: 1px solid var(--tip-border);
+  box-shadow: 0 12px 40px var(--tip-shadow);
+  font-family: 'Noto Sans SC', system-ui, sans-serif;
+  overflow-y: auto;
+}
+.gl-card.modal {
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, calc(100vw - 40px));
+  max-height: 70dvh;
+  padding: 14px 18px 16px;
+  border-radius: 14px;
+  animation: gl-pop .18s ease;
+}
+.gl-card.popover {
+  width: 300px;
+  max-height: 60vh;
+  padding: 10px 14px 12px;
+  border-radius: 10px;
+}
+@keyframes gl-pop { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.gl-head { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.gl-kind { font-size: 11px; color: var(--text-faint); letter-spacing: 1px; }
+.gl-back, .gl-x, .card-back {
+  border: none; background: none; padding: 2px 0;
+  color: var(--text-muted); font-family: inherit; cursor: pointer;
+}
+.gl-back { font-size: 14px; }
+.gl-x { font-size: 18px; line-height: 1; color: var(--text-faint); padding: 0 2px; }
+.gl-title { margin: 4px 0 8px; font-size: 18px; font-weight: 600; }
+.gl-card.popover .gl-title { font-size: 14px; margin: 2px 0 6px; }
+.gl-en { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-faint); }
+.gl-body { font-size: 15px; line-height: 1.75; color: var(--text); word-break: break-word; }
+.gl-card.popover .gl-body { font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+.gl-body p { margin: 0 0 .6em; }
+.gl-body ul { margin: 0 0 .6em; padding-left: 1.2em; }
+.gl-ai { margin-top: 6px; font-size: 11px; color: var(--text-faint); }
+.gl-card.popover .gl-ai { font-size: 9.5px; }
+.gl-ok {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* 电脑版卡片的「‹ 返回」、时间轴跳到那一条时闪一下 */
+.card-back { display: block; font-size: 11px; margin: -2px 0 4px; }
+.bar-flash { animation: bar-flash 1.2s ease; }
+@keyframes bar-flash { 0%, 50% { box-shadow: 0 0 0 3px var(--text-muted); } 100% { box-shadow: 0 0 0 0 transparent; } }

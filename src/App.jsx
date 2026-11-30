@@ -1,10 +1,13 @@
-import { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react'
+import { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo } from 'react'
 import { loadData, saveData, loadNotes, saveNotes, TOKEN_KEY } from './lib/dataStore'
 import Timeline from './components/Timeline'
 import DetailCard from './components/DetailCard'
 import FilterBar from './components/FilterBar'
 import TokenSettings from './components/TokenSettings'
 import MobileView from './components/MobileView'
+import GlossaryCard from './components/Glossary'
+import { RefContext } from './components/detail/refContext'
+import { makeResolver } from './lib/refs'
 
 // 屏宽 ≤ 700px 用手机视图（只读列表 + 底部弹卡）
 const MOBILE_MQ = '(max-width: 700px)'
@@ -32,6 +35,9 @@ function clampTip(el, cx, cy) {
 export default function App() {
   const [movements, setMovements] = useState(null)
   const [artists, setArtists] = useState(null)
+  const [glossary, setGlossary] = useState([])   // 名词解释（glossary.json，没有这个文件就是空的）
+  const [navHistory, setNavHistory] = useState([])   // 电脑版：卡片里点名字跳到别的条目，「‹ 返回」用
+  const [glPop, setGlPop] = useState(null)   // 电脑版名词解释浮框 { stack, anchor }
   const [error, setError] = useState(null)
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState('all')
@@ -56,6 +62,7 @@ export default function App() {
     Promise.all([loadData('movements.json'), loadData('artists.json')])
       .then(([mvs, arts]) => { setMovements(mvs); setArtists(arts) })
       .catch(err => setError(err.message))
+    loadData('glossary.json').then(g => setGlossary(Array.isArray(g) ? g : [])).catch(() => setGlossary([]))
   }, [])
 
   useEffect(() => {
@@ -90,7 +97,7 @@ export default function App() {
         setShowPrivate(true)
       }
       if (e.key === 'Escape') {
-        if (pinnedId) { setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false) }
+        if (pinnedId) { setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false); setNavHistory([]) }
         if (addingType) { setAddingType(null) }
       }
     }
@@ -152,13 +159,13 @@ export default function App() {
     if (addingType) return
     if (pinnedId === id) {
       // 取消固定
-      setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false)
+      setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false); setNavHistory([])
       setHoveredId(null); setHoveredSel(null)
     } else {
       // 固定：top 上限往上收，给（可能展开的）编辑器留出竖向空间
       const pos = clampTip(cardRef.current, e.clientX, e.clientY)
       pos.y = Math.min(pos.y, Math.max(56, window.innerHeight - 300))
-      setPinnedId(id); setPinnedSel(sel); setPinPos(pos); setPinnedPrivate(!!e.shiftKey)
+      setPinnedId(id); setPinnedSel(sel); setPinPos(pos); setPinnedPrivate(!!e.shiftKey); setNavHistory([])
       setHoveredId(null); setHoveredSel(null)
     }
   }, [pinnedId, addingType])
@@ -167,17 +174,60 @@ export default function App() {
   const handleFilterChange = useCallback((f) => {
     setFilter(f)
     setHoveredId(null); setHoveredSel(null); hoverMouse.current = null
-    setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false)
+    setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false); setNavHistory([])
     setAddingType(null)
   }, [])
 
   // 点空白：取消固定
   const onCanvasClick = useCallback(() => {
     if (pinnedId) {
-      setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false)
+      setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false); setNavHistory([])
       setHoveredId(null); setHoveredSel(null)
     }
   }, [pinnedId])
+
+  // ── 名词解释 / 条目跳转（电脑版）───────────────────────
+  const resolveRef = useMemo(() => makeResolver(movements, artists, glossary), [movements, artists, glossary])
+
+  // 时间轴滚到那一条并闪一下
+  function scrollToBar(barId) {
+    requestAnimationFrame(() => {
+      const el = document.querySelector(`.scroll-area .mv-bar[data-bar-id="${barId}"], .scroll-area .art-bar[data-bar-id="${barId}"]`)
+      if (!el) return   // 被过滤器隐藏了就只换卡片
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' })
+      el.classList.remove('bar-flash'); void el.offsetWidth; el.classList.add('bar-flash')
+      setTimeout(() => el.classList.remove('bar-flash'), 1300)
+    })
+  }
+  // 固定的卡片换成另一条，原来那条记进返回栈
+  function navigateTo(r) {
+    const barId = (r.type === 'movement' ? 'm:' : 'a:') + r.data.id
+    if (pinnedId && pinnedSel) setNavHistory(h => [...h, { id: pinnedId, sel: pinnedSel }])
+    setPinnedId(barId); setPinnedSel({ type: r.type, data: r.data }); setPinnedPrivate(false)
+    setHoveredId(null); setHoveredSel(null)
+    scrollToBar(barId)
+  }
+  function navBack() {
+    const prev = navHistory[navHistory.length - 1]
+    if (!prev) return
+    setNavHistory(h => h.slice(0, -1))
+    setPinnedId(prev.id); setPinnedSel(prev.sel); setPinnedPrivate(false)
+    scrollToBar(prev.id)
+  }
+  // 卡片简介里点了 data-ref：名词解释弹浮框，流派/人物换卡片
+  function onRefCard(id, anchor) {
+    const r = resolveRef(id)
+    if (!r) return
+    if (r.type === 'glossary') setGlPop({ stack: [r.data], anchor })
+    else navigateTo(r)
+  }
+  // 浮框里再点：名词解释在浮框里换词，流派/人物关掉浮框再换卡片
+  function onRefPop(id) {
+    const r = resolveRef(id)
+    if (!r) return
+    if (r.type === 'glossary') setGlPop(p => ({ ...p, stack: [...p.stack, r.data] }))
+    else { setGlPop(null); navigateTo(r) }
+  }
 
   // 高亮用的 activeId：固定 > hover
   const activeId = pinnedId || hoveredId
@@ -265,7 +315,7 @@ export default function App() {
   }
 
   function handleCloseCard() {
-    setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false)
+    setPinnedId(null); setPinnedSel(null); setPinPos(null); setPinnedPrivate(false); setNavHistory([])
     setHoveredId(null); setHoveredSel(null)
     setAddingType(null)
   }
@@ -283,7 +333,7 @@ export default function App() {
     <div style={{ padding: '2rem', color: '#aaa', fontFamily: 'sans-serif' }}>加载中…</div>
   )
 
-  if (isMobile) return <MobileView movements={movements} artists={artists} />
+  if (isMobile) return <MobileView movements={movements} artists={artists} glossary={glossary} />
 
   // 决定卡片 mode
   let cardMode = null
@@ -321,6 +371,7 @@ export default function App() {
         onCanvasClick={onCanvasClick}
       />
 
+      <RefContext.Provider value={{ resolve: resolveRef, onRef: cardMode === 'pinned' ? onRefCard : null }}>
       <DetailCard
         mode={cardMode}
         selected={cardSel}
@@ -337,7 +388,16 @@ export default function App() {
         showPrivate={(pinnedId && pinnedPrivate) || showPrivate}
         onShowPrivate={() => setPinnedPrivate(true)}
         onSaveNote={handleSaveNote}
+        onBack={cardMode === 'pinned' && navHistory.length ? navBack : null}
       />
+      </RefContext.Provider>
+
+      {glPop && (
+        <GlossaryCard variant="popover" stack={glPop.stack} anchor={glPop.anchor} resolve={resolveRef}
+          onRef={onRefPop}
+          onBack={() => setGlPop(p => ({ ...p, stack: p.stack.slice(0, -1) }))}
+          onClose={() => setGlPop(null)} />
+      )}
     </>
   )
 }

@@ -4,6 +4,9 @@ import { ViewStyleContext } from './detail/viewStyle'
 import { sMobile } from './detail/styles'
 import ImageViewer from './ImageViewer'
 import { spanText } from '../lib/dataStore'
+import GlossaryCard from './Glossary'
+import { RefContext } from './detail/refContext'
+import { makeResolver } from '../lib/refs'
 
 // 手机视图：左列名字（横向滑动时固定）+ 右侧可横向滑动的时间轴。
 // 顶部一排多选标签决定显示哪些条目；点名字=时间轴滑到它的位置，点轴上那一行=弹出卡片。只读。
@@ -41,12 +44,13 @@ function loadTags() {
   return new Set(DEFAULT_ON)
 }
 
-export default function MobileView({ movements, artists }) {
+export default function MobileView({ movements, artists, glossary }) {
   const [on, setOn] = useState(loadTags)
   const [stack, setStack] = useState([])   // 卡片里点名字会往下钻，可返回
   const [flash, setFlash] = useState(null)
   const [panel, setPanel] = useState(false)   // 右侧标签栏
   const [zoom, setZoom] = useState(null)      // 简介里点了带图的词：{ src, title, page }
+  const [glStack, setGlStack] = useState([])  // 名词解释小卡片（可层层点进去，有返回）
   const vRef = useRef(null)      // 上下滚动区（名字列和时间轴一起动）
   const hRef = useRef(null)      // 左右滚动区（只有时间轴）
   const rulerRef = useRef(null)  // 顶部年份刻度，跟着 hRef 横移
@@ -175,6 +179,36 @@ export default function MobileView({ movements, artists }) {
     setTimeout(() => setFlash(f => (f === r.key ? null : f)), 1200)
   }
 
+  // ── 名词解释 / 条目跳转 ────────────────────────────────
+  const resolveRef = useMemo(() => makeResolver(movements, artists, glossary), [movements, artists, glossary])
+
+  // 卡片后面的时间轴滑到那一条（上下 + 左右）并闪一下；那条的标签没勾选就不动
+  function locateItem(id) {
+    const r = rows.find(x => x.sel.data.id === id)
+    const v = vRef.current
+    if (!r || !v) return
+    const el = v.querySelector(`.tl-name[data-id="${id}"]`)
+    if (el) v.scrollTo({ top: v.scrollTop + el.getBoundingClientRect().top - v.getBoundingClientRect().top - 12, behavior: 'smooth' })
+    locate(r)
+  }
+  // 底部卡片的简介里点了 data-ref
+  function onRefSheet(id) {
+    const r = resolveRef(id)
+    if (!r) return
+    if (r.type === 'glossary') { setGlStack([r.data]); return }
+    push({ type: r.type, data: r.data })
+    locateItem(id)
+  }
+  // 名词解释卡片里再点：名词解释在卡片里换词，流派/人物关掉小卡片、在底部卡片里打开
+  function onRefGlossary(id) {
+    const r = resolveRef(id)
+    if (!r) return
+    if (r.type === 'glossary') { setGlStack(st => [...st, r.data]); return }
+    setGlStack([])
+    push({ type: r.type, data: r.data })
+    locateItem(id)
+  }
+
   const open = sel => { touchedRef.current = sel.data.id; setStack([sel]) }
   const push = sel => setStack(st => [...st, sel])
   const back = () => setStack(st => st.slice(0, -1))
@@ -288,15 +322,25 @@ export default function MobileView({ movements, artists }) {
             </div>
             <div className="m-sheet-body" key={cur.data.id} onClick={openImageLink}>
               <ViewStyleContext.Provider value={sMobile}>
+              <RefContext.Provider value={{ resolve: resolveRef, onRef: onRefSheet }}>
                 {cur.type === 'movement'
                   ? <MovementView data={cur.data} artists={artists}
                       onPickArtist={a => push({ type: 'artist', data: a })} />
                   : <ArtistView data={cur.data} movements={movements}
                       onPickMovement={m => push({ type: 'movement', data: m })} />}
+              </RefContext.Provider>
               </ViewStyleContext.Provider>
             </div>
           </div>
         </>
+      )}
+
+      {glStack.length > 0 && (
+        <GlossaryCard variant="modal" stack={glStack} resolve={resolveRef}
+          onRef={onRefGlossary}
+          onBack={() => setGlStack(st => st.slice(0, -1))}
+          onClose={() => setGlStack([])}
+          onImage={setZoom} />
       )}
 
       {zoom && <ImageViewer {...zoom} onClose={() => setZoom(null)} />}

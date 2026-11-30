@@ -1,7 +1,19 @@
 import { useState, useContext } from 'react'
 import { ViewStyleContext } from './viewStyle'
+import { RefContext } from './refContext'
+import { prepRefs, handleRefClick } from '../../lib/refs'
 import { spanText } from '../../lib/dataStore'
 import ImageViewer from '../ImageViewer'
+
+// 简介正文：data-ref 换成名词解释/跳条目链接，点击交给 RefContext 的 onRef
+function Description({ html }) {
+  const s = useContext(ViewStyleContext)
+  const ref = useContext(RefContext)
+  return (
+    <div style={s.description} onClick={e => handleRefClick(e, ref.onRef)}
+      dangerouslySetInnerHTML={{ __html: prepRefs(html, ref.resolve) }} />
+  )
+}
 
 // 简介由 AI 撰写时（数据里 aiWritten: true）在简介下方加一行小字
 function AiNote({ data }) {
@@ -63,7 +75,7 @@ export function MovementView({ data, artists, onPickArtist }) {
         )}
       </div>
       {data.description && (
-        <div style={s.description} dangerouslySetInnerHTML={{ __html: data.description }} />
+        <Description html={data.description} />
       )}
       <AiNote data={data} />
       {(data.url || data.workUrl) && (
@@ -138,7 +150,7 @@ export function ArtistView({ data, movements, onPickMovement }) {
         )}
       </div>
       {data.description && (
-        <div style={s.description} dangerouslySetInnerHTML={{ __html: data.description }} />
+        <Description html={data.description} />
       )}
       <AiNote data={data} />
       {data.url && (
