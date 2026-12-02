@@ -53,5 +53,26 @@
     "en": "buying on margin",
     "description": "<p>只付一部分钱、其余向券商借钱来买股票。1920 年代的美国常见自己只出 10%，借 90%。股价涨时赚得多；股价一跌，券商会要求马上补钱，补不上就强制卖掉。1929 年股价下跌时大量强制卖出，让崩盘来得更猛。</p>",
     "aiWritten": true
+  },
+  {
+    "id": "gl08",
+    "zh": "Helvetica",
+    "en": "Helvetica",
+    "description": "<p>1957 年瑞士哈斯铸字厂推出的无衬线字体，由马克斯·米丁格和爱德华·霍夫曼设计。原名 Neue Haas Grotesk，1960 年改名 Helvetica，在拉丁语里是「瑞士的」意思。</p><p>字形端正、中性，没有个人色彩，正合国际主义「客观传达信息」的想法。后来它成了全世界用得最多的字体之一，美国航空的标志、纽约地铁的指示牌都用它。</p>",
+    "aiWritten": true
+  },
+  {
+    "id": "gl09",
+    "zh": "Univers",
+    "en": "Univers",
+    "description": "<p>1957 年法国德伯尼与佩尼奥铸字厂推出，由瑞士设计师阿德里安·弗鲁蒂格设计。一推出就是一整套 21 种粗细和宽窄，用数字编号（比如 55 是标准体），方便在同一个版面里分出层级。</p><p>它和 <a data-ref=\"gl08\">Helvetica</a> 同一年出现，笔画比 Helvetica 稍柔和，比例更讲究。</p>",
+    "aiWritten": true
+  },
+  {
+    "id": "gl10",
+    "zh": "Akzidenz-Grotesk",
+    "en": "Akzidenz-Grotesk",
+    "description": "<p>1898 年德国柏林的伯特霍尔德铸字厂推出的无衬线字体。名字里的「Akzidenz」指广告、票据这类零活印刷，所以它原本只是商业印刷用的普通字体。</p><p>1950 年代，巴塞尔和苏黎世的设计师重新用起它，它成了国际主义的标志字体之一。<a data-ref=\"gl08\">Helvetica</a> 当初就是为了和它竞争才做出来的。</p>",
+    "aiWritten": true
   }
 ]
