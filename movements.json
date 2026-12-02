@@ -1250,5 +1250,19 @@
       "艺术和设计"
     ],
     "aiWritten": true
+  },
+  {
+    "id": "mv84",
+    "zh": "国际主义平面设计",
+    "start": 1950,
+    "end": 1975,
+    "color": "#4EAA72",
+    "region": "瑞士",
+    "description": "<p>1950–60 年代从瑞士发展起来的平面设计风格，也叫「瑞士风格」：用网格排版、无衬线字体、左对齐和大量留白，把信息排得清楚、客观，像一套全世界都读得懂的视觉语言。</p><p><b>为什么出现</b></p><ul><li>1920–30 年代，<a data-ref=\"mv33\">包豪斯</a>和契肖尔德的《新文字设计》（1928）已经提出：版面要按功能来排，用无衬线字和不对称的构图。纳粹上台后，很多设计师逃到中立的瑞士，这些想法在那里保存了下来。</li><li>瑞士有德、法、意三种官方语言，很多印刷品要同时排好几种语言，需要一种不偏向任何一方的中性排法。</li><li>二战后国际贸易、跨国公司、国际会议越来越多，需要跨语言、跨国界都看得懂的设计。</li><li>设计师想让设计像科学一样客观：不表达个人感情，只把信息传达清楚。</li></ul><p><b>发展阶段</b></p><ul><li><b>准备期（1920–1940 年代）：</b>恩斯特·凯勒在苏黎世教设计，马克斯·比尔等人把包豪斯的理念带回了瑞士。</li><li><b>成形（1950 年代）：</b>巴塞尔（阿明·霍夫曼、埃米尔·鲁德）和苏黎世（约瑟夫·米勒-布罗克曼）成了两个中心。1957 年出了两款关键的字体：<a href=\"https://en.wikipedia.org/wiki/Helvetica\" data-ext target=\"_blank\" rel=\"noreferrer\">Helvetica</a>（原名 Neue Haas Grotesk）和弗鲁蒂格的 Univers。1958–1965 年，苏黎世的杂志《新平面设计》（Neue Grafik）把这套方法传到了国外。</li><li><b>代表作集中出现（1959–1960）：</b>霍夫曼的<a href=\"https://www.moma.org/collection/works/6775\" data-ext target=\"_blank\" rel=\"noreferrer\">《吉赛尔》</a>芭蕾海报（1959），米勒-布罗克曼的<a href=\"https://www.moma.org/collection/works/4882\" data-ext target=\"_blank\" rel=\"noreferrer\">《电影》</a>展览海报（1960）。</li><li><b>传遍世界（1960–1970 年代）：</b>美国的大公司拿它来做企业形象，比如维涅里 1967 年用 Helvetica 设计的美国航空标志。1964 年东京奥运会的象形图标也受它影响。1972 年慕尼黑奥运会，奥托·艾舍用网格和统一的象形图标做出了整套视觉。</li><li><b>反叛（1970 年代以后）：</b>年轻设计师嫌它冷、千篇一律。巴塞尔的沃尔夫冈·魏因加特故意打乱网格，开启了<a data-ref=\"mv74\">后现代主义</a>的平面设计。</li></ul><p><b>看设计时看什么</b></p><ul><li><b>网格：</b>版面先画好看不见的格子，文字和图片都对齐在格子上。</li><li><b>字体：</b>用无衬线字体，如 Helvetica、Univers、Akzidenz-Grotesk，字号的层级分明。</li><li><b>排版：</b>左对齐、右边不齐，很少居中；留出大面积的空白。</li><li><b>图像：</b>用黑白摄影代替插画，图片是客观的信息，不是装饰。</li><li><b>构图：</b>不对称但很平衡，常用几何形和强烈的对比。</li><li><b>和包豪斯比：</b>包豪斯是在做实验，国际主义把这些实验变成了一套可以教、可以照着做的规则。</li></ul><p><b>代表人物和作品</b></p><ul><li><b>约瑟夫·米勒-布罗克曼：</b><a href=\"https://www.moma.org/collection/works/4882\" data-ext target=\"_blank\" rel=\"noreferrer\">《电影》</a>展览海报（1960）、一系列<a href=\"https://www.moma.org/collection/works/6257\" data-ext target=\"_blank\" rel=\"noreferrer\">苏黎世音乐厅的音乐会海报</a>；1981 年写了《平面设计中的网格系统》。</li><li><b>阿明·霍夫曼：</b><a href=\"https://www.moma.org/collection/works/6775\" data-ext target=\"_blank\" rel=\"noreferrer\">《吉赛尔》</a>海报（1959），柔和的舞者照片配上硬朗的字。</li><li><b>埃米尔·鲁德：</b>写了《字体排印》（1967），教会了一代人怎么排字。</li><li><b>马克斯·米丁格：</b><a href=\"https://en.wikipedia.org/wiki/Helvetica\" data-ext target=\"_blank\" rel=\"noreferrer\">Helvetica</a> 字体（1957）。</li></ul><p><b>后来影响了谁</b></p><ul><li>今天几乎所有的企业标志、机场和地铁的指示牌、产品说明书，用的都是它的方法。</li><li>网页和 App 的栅格系统（如常见的 12 栏网格）就是从这里来的。</li><li>后现代平面设计和「新浪潮」，都是从反对它开始的。</li></ul>",
+    "isEvent": false,
+    "tags": [
+      "艺术和设计"
+    ],
+    "aiWritten": true
   }
 ]
