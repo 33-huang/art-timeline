@@ -520,16 +520,40 @@ a[data-ext] { cursor: pointer; text-decoration-style: dashed; }
   animation: m-fade .2s ease;
 }
 .m-viewer-box { position: relative; display: flex; flex-direction: column; align-items: stretch; box-shadow: 0 12px 40px rgba(0,0,0,.5); border-radius: 4px; }
-.m-viewer img {
-  max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 160px);
+/* 图片区一开始就占满屏宽（还没图时先占一块高度），名字栏固定在它下面 */
+.m-viewer-stage {
+  position: relative;
+  width: calc(100vw - 24px);
+  background: #111;
   border-radius: 4px 4px 0 0;
-  object-fit: contain;
-  opacity: 0;
-  transition: opacity .2s;
 }
-.m-viewer img.on { opacity: 1; }
-.m-viewer-msg { position: absolute; color: rgba(255,255,255,.7); font-size: 14px; }
+.m-viewer-stage.empty { min-height: min(62vw, calc(100dvh - 160px)); }
+.m-viewer-stage > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 160px);
+  object-fit: contain;
+  border-radius: 4px 4px 0 0;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.m-viewer-stage > img.on { opacity: 1; }
+/* 小图先占位；大图没好时叠在上面（透明），好了以后大图进正常排版、小图垫在下面 */
+.m-viewer-small.under,
+.m-viewer-big:not(.on) { position: absolute; inset: 0; height: 100%; max-height: none; }
+.m-viewer-msg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.55);
+  color: rgba(255,255,255,.8);
+  font-size: 13px;
+  white-space: nowrap;
+}
 .m-viewer-close {
   /* 贴在图片右上角上方 */
   position: absolute;

@@ -112,7 +112,7 @@ function WorkItem({ work }) {
             ? <a href={work.url} target="_blank" rel="noreferrer" style={s.workCaptionA}>{work.title} ↗</a>
             : <div style={s.workCaption}>{work.title}</div>}
         </div>
-        {zoomed && <ImageViewer src={work.imageUrl} title={work.title} page={work.imageSource} onClose={() => setZoomed(false)} />}
+        {zoomed && <ImageViewer src={work.imageUrl} thumb={work.thumbUrl} title={work.title} page={work.imageSource} onClose={() => setZoomed(false)} />}
       </>
     )
   }

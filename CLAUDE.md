@@ -47,6 +47,7 @@ React + Vite 的艺术史时间轴(网页标题「知识时间轴」):电脑版*
   - `src/components/Glossary.jsx`:名词解释卡片。`variant="modal"`(手机,屏幕中间,「看懂了」)/`"popover"`(电脑,浮在词旁边,Esc 在捕获阶段拦下,不会连带关掉固定的卡片);解释里的词可再点,stack 有「‹ 返回」
   - 手机:`MobileView` 的 `onRefSheet`/`onRefGlossary`;跳条目 = `push` 进底部卡片 + `locateItem`(时间轴上下左右滑到那一行并闪一下,标签没勾选就只开卡片)
   - 电脑:`App` 的 `navigateTo`/`navBack`(`navHistory` 返回栈,固定卡片换成那一条,`scrollToBar` 让时间轴滚过去并 `.bar-flash`)、`glPop` 浮框;`DetailCard` 的 `onBack` 显示「‹ 返回」。直接点色条、关卡片、切过滤器时清空返回栈
+- `src/components/ImageViewer.jsx` — 手机看大图弹窗(2026-12-02):图片区先占满屏宽、名字栏固定在下面;先出小图(代表作 `thumbUrl` 或维基 330px),1280px 大图好了淡入盖上,打不开退回原地址。换尺寸在 `src/lib/wikiImg.js` 的 `wikiSized`(只在显示时换,数据不改)
 - `src/components/FilterBar.jsx`、`TokenSettings.jsx`
 - `src/index.css` — v2 浅色皮肤、CSS 变量、笔记 `.note-content`/`[contenteditable]` 样式
 
