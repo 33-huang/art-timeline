@@ -185,12 +185,24 @@ export default function MobileView({ movements, artists, glossary }) {
       v.scrollTop = 0
       h.scrollLeft = 0
       if (rulerRef.current) rulerRef.current.style.transform = 'none'
+    } else if (mode === 'pick' && prev === 'compare') {
+      // 对比中点「显示全部 · 加选」：停在已选那几条附近（要加的一般在附近）
+      // 上下：第一条已选的放在屏幕上方约 1/4 处；左右：已选范围短的居中，长的让开头露出来
+      const ids = new Set(picked)
+      const first = [...v.querySelectorAll('.tl-name')].find(e => ids.has(e.dataset.id))
+      if (first) v.scrollTop += first.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight / 4
+      if (cmpRows.length) {
+        const x1 = xOf(Math.min(...cmpRows.map(r => r.start))), x2 = xOf(Math.max(...cmpRows.map(r => r.end)))
+        const viewW = h.clientWidth
+        h.scrollLeft = Math.max(0, x2 - x1 < viewW - 40 ? (x1 + x2) / 2 - viewW / 2 : x1 - 24)
+      }
+      if (rulerRef.current) rulerRef.current.style.transform = `translateX(${-h.scrollLeft}px)`
     } else if (mode !== 'compare' && prev === 'compare' && normalPos.current) {
       v.scrollTop = normalPos.current.top
       h.scrollLeft = normalPos.current.left
       if (rulerRef.current) rulerRef.current.style.transform = `translateX(${-h.scrollLeft}px)`
     }
-  }, [mode])
+  }, [mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function startPick() {
     pickedBefore.current = picked
