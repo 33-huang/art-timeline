@@ -336,7 +336,7 @@ export default function MobileView({ movements, artists, glossary }) {
   )
 
   return (
-    <div className={'m-app' + (mode === 'pick' ? ' picking' : '')}>
+    <div className={'m-app' + (mode !== 'normal' ? ' picking' : '')}>
       <header className="m-header">
         {comparing ? (
           <>
@@ -351,7 +351,6 @@ export default function MobileView({ movements, artists, glossary }) {
                   <button onClick={() => unpick(r.sel.data.id)} aria-label={'去掉' + r.name}>×</button>
                 </span>
               ))}
-              <button className="m-chip add" onClick={startPick} aria-label="添加">＋</button>
             </div>
           </>
         ) : (
@@ -360,7 +359,7 @@ export default function MobileView({ movements, artists, glossary }) {
           <div className="m-title">{mode === 'pick' ? '选择要对比的条目' : '知识时间轴'}</div>
           <div className="m-head-btns">
           {mode === 'normal' && (
-            <button className="m-tag-btn" onClick={startPick} aria-label="对比">
+            <button className="m-tag-btn" onClick={picked.length >= 2 ? startCompare : startPick} aria-label="对比">
               {cmpIcon}
               {picked.length > 0 && <span className="m-tag-count">{picked.length}</span>}
             </button>
@@ -428,6 +427,13 @@ export default function MobileView({ movements, artists, glossary }) {
           </div>
         </div>
       </div>
+
+      {comparing && (
+        <div className="m-pickbar">
+          <span className="m-pickbar-n">对比 {cmpRows.length} 条</span>
+          <button className="m-pickbar-go" onClick={startPick}>显示全部 · 加选</button>
+        </div>
+      )}
 
       {mode === 'pick' && (
         <div className="m-pickbar">
