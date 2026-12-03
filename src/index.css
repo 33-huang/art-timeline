@@ -353,6 +353,108 @@ body {
 .m-panel-n { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 @keyframes m-left { from { transform: translateX(100%); } to { transform: none; } }
 
+/* 对比（2026-12-03）：右上角对比图标、勾选时的底栏、对比时顶部的已选标签、卡片里的「加入对比」 */
+.m-head-btns { display: flex; align-items: center; gap: 4px; }
+.m-text-btn {
+  border: none;
+  background: none;
+  padding: 8px 6px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-chips {
+  display: flex;
+  gap: 6px;
+  margin: 6px -16px 0;
+  padding: 0 16px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.m-chips::-webkit-scrollbar { display: none; }
+.m-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 2px 0 10px;
+  border: 1px solid var(--axis-border);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.m-chip i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.m-chip button {
+  border: none;
+  background: none;
+  padding: 0 8px;
+  height: 100%;
+  color: var(--text-faint);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.m-chip.add { padding: 0 12px; color: var(--text-muted); font-size: 15px; cursor: pointer; }
+
+.tl-pick {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin: 0 6px -2px 0;
+  border: 1.5px solid var(--text-faint);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.tl-pick.on { background: var(--text); border-color: var(--text); box-shadow: inset 0 0 0 2px var(--bg); }
+.tl-name-btn.picked { font-weight: 600; color: var(--text); }
+
+.m-pickbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--tip-bg);
+  box-shadow: 0 -4px 20px var(--tip-shadow);
+}
+.m-pickbar-n { flex: 1; font-size: 14px; color: var(--text); }
+.m-pickbar-go {
+  margin-left: 4px;
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 18px;
+  background: var(--text);
+  color: var(--bg);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.m-pickbar-go:disabled { opacity: .3; cursor: default; }
+.m-app.picking .tl-v { padding-bottom: calc(env(safe-area-inset-bottom) + 80px); }
+
+.m-sheet-right { display: flex; align-items: center; gap: 2px; }
+.m-cmp-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--axis-border);
+  border-radius: 15px;
+  background: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.m-cmp-btn.on { border-color: var(--text); color: var(--text); }
+
 /* 时间轴（2026-11-25 第三版）：时间轴全宽、可左右滑；名字在每条轴的上方，固定不随左右滑动。
    做法：上下滚动区 .tl-v 里叠两层——下层 .tl-h 只能左右滚（放色条），上层 .tl-names 绝对定位盖在上面（放名字）。
    两层都在 .tl-v 里，所以上下一起动；名字层不在 .tl-h 里，所以不跟着左右滑。行高两层必须一致。

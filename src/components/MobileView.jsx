@@ -8,8 +8,9 @@ import GlossaryCard from './Glossary'
 import { RefContext } from './detail/refContext'
 import { makeResolver } from '../lib/refs'
 
-// 手机视图：左列名字（横向滑动时固定）+ 右侧可横向滑动的时间轴。
-// 顶部一排多选标签决定显示哪些条目；点名字=时间轴滑到它的位置，点轴上那一行=弹出卡片。只读。
+// 手机视图：时间轴全宽、可横向滑动，名字在每条轴上方、不跟着左右滑。
+// 右上角标签决定显示哪些条目；点名字=时间轴滑到它的位置，点轴上那一行=弹出卡片。只读。
+// 对比（2026-12-03）：右上角「对比」图标 → 勾选几条 → 只显示这几条，比例尺自动缩放到刚好装下，方便比长短。
 const MIN_YEAR = 1580
 const MAX_YEAR = 2030
 const PX = 3                 // 每年多少像素
@@ -22,7 +23,22 @@ function autoColor(id) {
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
   return ORPHAN_PALETTE[Math.abs(h) % ORPHAN_PALETTE.length]
 }
-const xOf = yr => PAD + (Math.min(Math.max(yr, MIN_YEAR), MAX_YEAR) - MIN_YEAR) * PX
+// 平时的比例尺：1580–2030，每年 3px，可以左右滑
+const NORMAL = { min: MIN_YEAR, max: MAX_YEAR, px: PX, pad: PAD, width: AXIS_W, step: 50 }
+const xIn = (sc, yr) => sc.pad + (Math.min(Math.max(yr, sc.min), sc.max) - sc.min) * sc.px
+const xOf = yr => xIn(NORMAL, yr)
+// 对比模式：只显示选中的几条，比例尺自动缩放到刚好装下它们，不用左右滑
+const CMP_PAD = 16
+const CMP_KEY = 'm_compare_v1'
+const TICK_STEPS = [1, 2, 5, 10, 20, 25, 50, 100]
+function loadPicked() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CMP_KEY))
+    if (Array.isArray(v)) return v
+  } catch { /* 读不到就是空的 */ }
+  return []
+}
+const yearsText = (start, end) => (end - start > 0 ? ` · ${end - start} 年` : '')
 
 // 标签：数据里没有 tags 的条目按类型给默认值
 // 侧栏里分两组显示；数据里新出现的标签（如以后的「英国史」）放进「其他」
@@ -56,6 +72,22 @@ export default function MobileView({ movements, artists, glossary }) {
   const rulerRef = useRef(null)  // 顶部年份刻度，跟着 hRef 横移
   const anchorRef = useRef(null) // 切换标签前记下要固定的那一条，换完放回原位
   const touchedRef = useRef(null) // 最近点过的那一条（开过卡片或点过名字）
+  // 对比：normal=平时，pick=勾选要对比的条目，compare=只看选中的几条
+  const [mode, setMode] = useState('normal')
+  const [picked, setPicked] = useState(loadPicked)   // 选中的条目 id，记在这台手机上
+  const pickedBefore = useRef(null)  // 进入勾选时的选择，点「取消」时还原
+  const pickFrom = useRef('normal')  // 从哪里进的勾选（平时 / 对比中点了「＋」）
+  const normalPos = useRef(null)     // 进对比前平时时间轴的位置，退出时放回去
+  const [vw, setVw] = useState(() => window.innerWidth)
+
+  useEffect(() => {
+    try { localStorage.setItem(CMP_KEY, JSON.stringify(picked)) } catch { /* 忽略 */ }
+  }, [picked])
+  useEffect(() => {
+    const onResize = () => setVw(window.innerWidth)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   useEffect(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify([...on])) } catch { /* 忽略 */ }
@@ -74,12 +106,10 @@ export default function MobileView({ movements, artists, glossary }) {
   }, [movements, artists])
 
   const mvMap = useMemo(() => new Map(movements.map(m => [m.id, m])), [movements])
+  const artMap = useMemo(() => new Map(artists.map(a => [a.id, a])), [artists])
 
-  // 组装行：流派和人物同时显示时，人物缩进排在自己的流派下面；否则一律按开始年份排
-  const rows = useMemo(() => {
-    const hit = tags => tags.some(t => on.has(t))
-    const mvs = movements.filter(m => hit(mvTags(m))).sort((a, b) => a.start - b.start || a.end - b.end)
-    const people = artists.filter(a => hit(artTags(a))).sort((a, b) => a.birth - b.birth || a.death - b.death)
+  // 把流派/人物变成一行（平时和对比共用）
+  const mk = useMemo(() => {
     const colorOf = a => {
       if (a.color) return a.color
       const m = (a.movements ?? []).map(id => mvMap.get(id)).find(Boolean)
@@ -89,6 +119,15 @@ export default function MobileView({ movements, artists, glossary }) {
       color: m.isEvent ? EVENT_GRAY : m.color, sel: { type: 'movement', data: m } })
     const personRow = (a, color, nested, keyPrefix = '') => ({ key: keyPrefix + a.id, kind: 'person', nested, name: a.zh,
       start: a.birth, end: a.death, open: !!a.alive, color, sel: { type: 'artist', data: a } })
+    return { colorOf, mvRow, personRow }
+  }, [mvMap])
+
+  // 组装行：流派和人物同时显示时，人物缩进排在自己的流派下面；否则一律按开始年份排
+  const rows = useMemo(() => {
+    const hit = tags => tags.some(t => on.has(t))
+    const mvs = movements.filter(m => hit(mvTags(m))).sort((a, b) => a.start - b.start || a.end - b.end)
+    const people = artists.filter(a => hit(artTags(a))).sort((a, b) => a.birth - b.birth || a.death - b.death)
+    const { colorOf, mvRow, personRow } = mk
 
     if (!mvs.length || !people.length) {
       return [...mvs.map(mvRow), ...people.map(a => personRow(a, colorOf(a), false))]
@@ -109,7 +148,70 @@ export default function MobileView({ movements, artists, glossary }) {
       }
     }
     return out
-  }, [movements, artists, on, mvMap])
+  }, [movements, artists, on, mk])
+
+  // 对比的行：选中的几条按开始年份排（数据里已删掉的跳过）
+  const cmpRows = useMemo(() => picked.map(id => {
+    const m = mvMap.get(id)
+    if (m) return mk.mvRow(m)
+    const a = artMap.get(id)
+    return a ? mk.personRow(a, mk.colorOf(a), false) : null
+  }).filter(Boolean).sort((a, b) => a.start - b.start || a.end - b.end), [picked, mvMap, artMap, mk])
+
+  const comparing = mode === 'compare'
+  const shown = comparing ? cmpRows : rows
+
+  // 对比时的比例尺：最早开始到最晚结束，两边各留一点，刚好铺满屏宽
+  const scale = useMemo(() => {
+    if (!comparing || !cmpRows.length) return NORMAL
+    const lo = Math.min(...cmpRows.map(r => r.start))
+    const hi = Math.max(...cmpRows.map(r => r.end))
+    const padY = Math.max(2, (hi - lo) * 0.06)
+    const min = lo - padY, max = hi + padY
+    const px = (vw - CMP_PAD * 2) / (max - min)
+    const step = TICK_STEPS.find(st => st * px >= 44) ?? 100
+    return { min, max, px, pad: CMP_PAD, width: vw, step }
+  }, [comparing, cmpRows, vw])
+  const x = yr => xIn(scale, yr)
+
+  // 进出对比时：保存 / 放回平时时间轴的位置
+  const prevMode = useRef(mode)
+  useLayoutEffect(() => {
+    const prev = prevMode.current
+    prevMode.current = mode
+    const v = vRef.current, h = hRef.current
+    if (!v || !h) return
+    if (mode === 'compare' && prev !== 'compare') {
+      v.scrollTop = 0
+      h.scrollLeft = 0
+      if (rulerRef.current) rulerRef.current.style.transform = 'none'
+    } else if (mode !== 'compare' && prev === 'compare' && normalPos.current) {
+      v.scrollTop = normalPos.current.top
+      h.scrollLeft = normalPos.current.left
+      if (rulerRef.current) rulerRef.current.style.transform = `translateX(${-h.scrollLeft}px)`
+    }
+  }, [mode])
+
+  function startPick() {
+    pickedBefore.current = picked
+    pickFrom.current = mode
+    setMode('pick')
+  }
+  function cancelPick() {
+    setPicked(pickedBefore.current ?? picked)
+    setMode(pickFrom.current === 'compare' && (pickedBefore.current ?? []).length ? 'compare' : 'normal')
+  }
+  function startCompare() {
+    if (mode !== 'compare') normalPos.current = { top: vRef.current?.scrollTop ?? 0, left: hRef.current?.scrollLeft ?? 0 }
+    setMode('compare')
+  }
+  function exitCompare() { setMode('normal') }
+  const togglePick = id => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]))
+  function unpick(id) {
+    const next = picked.filter(x => x !== id)
+    setPicked(next)
+    if (!next.length) exitCompare()
+  }
 
   // 刚打开页面时，时间轴跳到最早的那一条，避免前面一大段空白（之后切换标签不再跳）
   useEffect(() => {
@@ -171,7 +273,7 @@ export default function MobileView({ movements, artists, glossary }) {
     const el = hRef.current
     if (!el) return
     const viewW = el.clientWidth
-    const x1 = xOf(r.start), x2 = xOf(r.end)
+    const x1 = x(r.start), x2 = x(r.end)
     const target = x2 - x1 < viewW - 40 ? (x1 + x2) / 2 - viewW / 2 : x1 - 24
     el.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
     touchedRef.current = r.sel.data.id
@@ -184,7 +286,7 @@ export default function MobileView({ movements, artists, glossary }) {
 
   // 卡片后面的时间轴滑到那一条（上下 + 左右）并闪一下；那条的标签没勾选就不动
   function locateItem(id) {
-    const r = rows.find(x => x.sel.data.id === id)
+    const r = shown.find(row => row.sel.data.id === id)
     const v = vRef.current
     if (!r || !v) return
     const el = v.querySelector(`.tl-name[data-id="${id}"]`)
@@ -221,13 +323,48 @@ export default function MobileView({ movements, artists, glossary }) {
   }
 
   const ticks = []
-  for (let y = 1600; y <= MAX_YEAR; y += 50) ticks.push(y)
+  for (let y = Math.ceil(scale.min / scale.step) * scale.step; y <= scale.max; y += scale.step) ticks.push(y)
+  const majorEvery = comparing ? scale.step * 5 : 100
+  // 对比时网格竖线跟着刻度走（平时用 CSS 里写好的每 50 年一条）
+  const gridStyle = comparing && ticks.length
+    ? { backgroundSize: `${scale.step * scale.px}px 100%`, backgroundPosition: `${x(ticks[0])}px 0` }
+    : undefined
+  const cmpIcon = (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M4 7h9M4 12h16M4 17h6" />
+    </svg>
+  )
 
   return (
-    <div className="m-app">
+    <div className={'m-app' + (mode === 'pick' ? ' picking' : '')}>
       <header className="m-header">
+        {comparing ? (
+          <>
+            <div className="m-head-row">
+              <div className="m-title">对比</div>
+              <button className="m-text-btn" onClick={exitCompare}>退出对比</button>
+            </div>
+            <div className="m-chips">
+              {cmpRows.map(r => (
+                <span key={r.key} className="m-chip">
+                  <i style={{ background: r.color }} />{r.name}
+                  <button onClick={() => unpick(r.sel.data.id)} aria-label={'去掉' + r.name}>×</button>
+                </span>
+              ))}
+              <button className="m-chip add" onClick={startPick} aria-label="添加">＋</button>
+            </div>
+          </>
+        ) : (
+        <>
         <div className="m-head-row">
-          <div className="m-title">知识时间轴</div>
+          <div className="m-title">{mode === 'pick' ? '选择要对比的条目' : '知识时间轴'}</div>
+          <div className="m-head-btns">
+          {mode === 'normal' && (
+            <button className="m-tag-btn" onClick={startPick} aria-label="对比">
+              {cmpIcon}
+              {picked.length > 0 && <span className="m-tag-count">{picked.length}</span>}
+            </button>
+          )}
           <button className="m-tag-btn" onClick={() => setPanel(true)} aria-label="选择标签">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
@@ -235,32 +372,37 @@ export default function MobileView({ movements, artists, glossary }) {
             </svg>
             <span className="m-tag-count">{on.size}</span>
           </button>
+          </div>
         </div>
         <div className="m-on" onClick={() => setPanel(true)}>
+          {mode === 'pick' && '点名字勾选 · '}
           {on.size ? TAG_ORDER.concat([...on].filter(t => !TAG_ORDER.includes(t))).filter(t => on.has(t)).join('、') : '未选标签'}
           <span className="m-on-n"> · {rows.length} 条</span>
         </div>
+        </>
+        )}
       </header>
 
       <div className="tl-ruler">
-        <div className="tl-axis" ref={rulerRef} style={{ width: AXIS_W }}>
+        <div className="tl-axis" ref={rulerRef} style={{ width: scale.width }}>
           {ticks.map(y => (
-            <span key={y} className={'tl-tick' + (y % 100 === 0 ? ' major' : '')} style={{ left: xOf(y) }}>{y}</span>
+            <span key={y} className={'tl-tick' + (y % majorEvery === 0 ? ' major' : '')} style={{ left: x(y) }}>{y}</span>
           ))}
         </div>
       </div>
 
       {/* 上下滚动区里叠两层：下层是全宽、可左右滑的时间轴；上层是名字，只跟着上下动、不跟着左右滑 */}
       <div className="tl-v" ref={vRef}>
-        {rows.length === 0 && <div className="tl-empty">没有选中的标签，点右上角的标签图标来选</div>}
+        {shown.length === 0 && <div className="tl-empty">没有选中的标签，点右上角的标签图标来选</div>}
         <div className="tl-body">
           <div className="tl-h" ref={hRef} onScroll={syncRuler}>
-            <div style={{ width: AXIS_W }}>
-              {rows.map(r => {
-                const x1 = xOf(r.start)
-                const w = Math.max(xOf(r.end) - x1, r.kind === 'event' ? 5 : 4)
+            <div style={{ width: scale.width }}>
+              {shown.map(r => {
+                const x1 = x(r.start)
+                const w = Math.max(x(r.end) - x1, r.kind === 'event' ? 5 : 4)
                 return (
-                  <div key={r.key} onClick={() => open(r.sel)}
+                  <div key={r.key} style={gridStyle}
+                    onClick={() => (mode === 'pick' ? togglePick(r.sel.data.id) : open(r.sel))}
                     className={`tl-track ${r.kind}${flash === r.key ? ' flash' : ''}`}>
                     <span className="tl-bar" style={{ left: x1, width: w, background: r.color }} />
                   </div>
@@ -269,18 +411,32 @@ export default function MobileView({ movements, artists, glossary }) {
             </div>
           </div>
           <div className="tl-names">
-            {rows.map(r => (
+            {shown.map(r => {
+              const isPicked = mode === 'pick' && picked.includes(r.sel.data.id)
+              return (
               <div key={r.key} data-id={r.sel.data.id} data-start={r.start}
                 className={`tl-name ${r.kind}${r.nested ? ' nested' : ''}`}>
-                <button className={'tl-name-btn' + (flash === r.key ? ' flash' : '')} onClick={() => locate(r)}>
+                <button className={'tl-name-btn' + (flash === r.key ? ' flash' : '') + (isPicked ? ' picked' : '')}
+                  onClick={() => (mode === 'pick' ? togglePick(r.sel.data.id) : locate(r))}>
+                  {mode === 'pick' && <span className={'tl-pick' + (isPicked ? ' on' : '')} aria-hidden="true" />}
                   {r.name}
-                  <span className="tl-name-yr">{spanText(r.start, r.end, r.open)}</span>
+                  <span className="tl-name-yr">{spanText(r.start, r.end, r.open)}{comparing && yearsText(r.start, r.end)}</span>
                 </button>
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </div>
+
+      {mode === 'pick' && (
+        <div className="m-pickbar">
+          <span className="m-pickbar-n">已选 {picked.length} 条</span>
+          {picked.length > 0 && <button className="m-text-btn" onClick={() => setPicked([])}>清空</button>}
+          <button className="m-text-btn" onClick={cancelPick}>取消</button>
+          <button className="m-pickbar-go" disabled={picked.length < 2} onClick={startCompare}>开始对比</button>
+        </div>
+      )}
 
       {panel && (
         <>
@@ -318,7 +474,13 @@ export default function MobileView({ movements, artists, glossary }) {
               {stack.length > 1
                 ? <button className="m-sheet-btn" onClick={back}>‹ 返回</button>
                 : <span />}
-              <button className="m-sheet-btn close" onClick={close} aria-label="关闭">×</button>
+              <div className="m-sheet-right">
+                <button className={'m-cmp-btn' + (picked.includes(cur.data.id) ? ' on' : '')}
+                  onClick={() => (comparing && picked.includes(cur.data.id) ? (unpick(cur.data.id), close()) : togglePick(cur.data.id))}>
+                  {picked.includes(cur.data.id) ? (comparing ? '移出对比' : '✓ 已加入对比') : '＋ 加入对比'}
+                </button>
+                <button className="m-sheet-btn close" onClick={close} aria-label="关闭">×</button>
+              </div>
             </div>
             <div className="m-sheet-body" key={cur.data.id} onClick={openImageLink}>
               <ViewStyleContext.Provider value={sMobile}>
