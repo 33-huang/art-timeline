@@ -110,4 +110,12 @@
     "description": "<p>16–18 世纪法国新教徒的叫法，信的是加尔文派，主要是城市里的工匠、商人和一部分贵族。</p><p>在法国长期受打压，1685 年后大批流亡国外。</p>",
     "aiWritten": true
   }
+,
+  {
+    "id": "gl16",
+    "zh": "城市美化运动",
+    "en": "City Beautiful movement",
+    "description": "<p>19 世纪 90 年代到 20 世纪初美国的一场城市改造运动，主张用宏伟、整齐的古典建筑和宽阔的轴线大道，把混乱的工业城市改造成美丽、有秩序的城市。</p><p>起点是 1893 年芝加哥世界博览会的<a href=\"https://upload.wikimedia.org/wikipedia/commons/0/06/Looking_West_From_Peristyle%2C_Court_of_Honor_and_Grand_Basin%2C_1893.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">「白城」</a>：建筑师丹尼尔·伯纳姆主持规划，一片白色古典建筑围着水池和大道排开，让美国人第一次看到整座城市按统一规划建成的样子。</p><p>之后华盛顿、芝加哥、旧金山等城市纷纷请伯纳姆等人做规划：市政中心集中盖古典风格的政府建筑、开宽阔的林荫大道、成系统地建公园。它看重门面和秩序，对贫民区和实际居住问题管得少，1920 年代后被更务实的现代城市规划取代，但今天美国许多城市的市政中心格局还是它留下的。</p>",
+    "aiWritten": true
+  }
 ]
