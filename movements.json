@@ -1465,5 +1465,62 @@
       "美国历史"
     ],
     "aiWritten": true
+  },
+  {
+    "id": "mv99",
+    "zh": "纽约军械库展览",
+    "start": 1913,
+    "end": 1913,
+    "color": "#aaaaaa",
+    "region": "美国（纽约）",
+    "description": "<p><b>起因：</b>当时美国艺术圈由保守的国家设计学院把持，年轻画家很难出头。一群美国画家组了新协会，想办一场大展，让美国人看看欧洲正在发生什么。</p><p><b>发生了什么：</b>1913 年 2–3 月，展览在纽约第 69 步兵团的军械库里举办，正式名称是「国际现代艺术展」，展出约 1300 件作品，约三分之一来自欧洲，从<a data-ref=\"mv11\">后印象派</a>的<a data-ref=\"ar06\">塞尚</a>、<a data-ref=\"ar10\">梵高</a>，到<a data-ref=\"mv15\">野兽派</a>和<a data-ref=\"mv16\">立体主义</a>。展览标志是一棵松树，印在海报和<a href=\"https://upload.wikimedia.org/wikipedia/commons/4/4d/Armory_show_button%2C1913.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">纪念徽章</a>上，口号是「新精神」。<a data-ref=\"ar15\">杜尚</a>的<a href=\"https://upload.wikimedia.org/wikipedia/en/thumb/c/c0/Duchamp_-_Nude_Descending_a_Staircase.jpg/1920px-Duchamp_-_Nude_Descending_a_Staircase.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">《下楼梯的裸女 2 号》</a>被报纸嘲笑成「木瓦工厂爆炸」，是最大的笑柄，也是最大的焦点。展览移到芝加哥后，美术学院的学生焚烧了<a data-ref=\"ar13\">马蒂斯</a>的模拟像，抗议<a href=\"https://upload.wikimedia.org/wikipedia/commons/b/b5/Matisse_Souvenir_de_Biskra.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">《蓝色裸女》</a>这样的画。三个城市加起来约 30 万人看过。</p><p><b>对艺术的影响：</b>这是欧洲现代艺术第一次大规模进入美国。很多美国人第一次看到不画「像」的画，骂声很多，但一批收藏家开始买现代艺术，其中莉莉·布利斯后来参与创办了纽约现代艺术博物馆（MoMA，1929）。杜尚在美国一举出名，两年后搬到纽约。美国画家开始学立体主义和抽象，纽约走上了成为艺术中心的路，二战后的<a data-ref=\"mv23\">抽象表现主义</a>就是在这条路上出来的。</p><p><b>社会影响：</b>现代艺术第一次成了美国报纸和大众的热门话题，「看不懂的现代艺术」从这时起成了美国人常聊的事。</p>",
+    "isEvent": true,
+    "tags": [
+      "艺术相关事件",
+      "美国历史"
+    ],
+    "aiWritten": true
+  },
+  {
+    "id": "mv100",
+    "zh": "罗斯福新政",
+    "start": 1933,
+    "end": 1939,
+    "color": "#aaaaaa",
+    "region": "美国",
+    "description": "<p><b>起因：</b><a data-ref=\"mv63\">大萧条</a>最严重时，美国约四分之一的人失业，银行接连倒闭。前任总统胡佛相信市场会自己恢复，政府没怎么出手。1932 年富兰克林·罗斯福以「新政」为口号当选总统。</p><p><b>发生了什么：</b>罗斯福上任后的「百日新政」先整顿银行，再由政府出钱大搞公共工程：修路、修水坝（田纳西河流域管理局）、植树，雇用失业的人。1935 年通过《社会保障法》，美国第一次有了养老金和失业保险。公共事业振兴署（WPA）连艺术家也雇：它下面的联邦艺术计划先后雇用了上万名艺术家，在学校、邮局、医院画壁画、办艺术课，<a data-ref=\"ar59\">波洛克</a>、<a data-ref=\"ar62\">罗斯科</a>、<a data-ref=\"ar60\">德库宁</a>年轻时都靠它维持生活。政府还派摄影师记录农村的贫困，多萝西娅·兰格的<a href=\"https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Lange-MigrantMother02.jpg/1920px-Lange-MigrantMother02.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">《移民母亲》</a>（1936）就是这时拍的。</p><p><b>社会影响：</b>美国政府从「不管经济」变成「为经济和民生负责」，社会保障一直沿用到今天。经济有所好转，但真正走出萧条要等到二战带来的军工订单。一批后来改变世界艺术的纽约画家，靠新政撑过了最穷的年月。</p>",
+    "isEvent": true,
+    "tags": [
+      "美国历史"
+    ],
+    "aiWritten": true
+  },
+  {
+    "id": "mv101",
+    "zh": "麦卡锡主义",
+    "start": 1950,
+    "end": 1954,
+    "color": "#aaaaaa",
+    "region": "美国",
+    "description": "<p><b>起因：</b><a data-ref=\"mv66\">冷战</a>初期，1949 年苏联试爆原子弹，中国共产党也在同年建立政权；1950 年朝鲜战争爆发，美国又抓出几起向苏联泄露核机密的间谍案，社会上普遍害怕共产党渗透。</p><p><b>发生了什么：</b>1950 年 2 月，参议员约瑟夫·麦卡锡在演讲中声称手里有一份国务院共产党员的名单，从此到处指控政府官员、军人、学者是「共产党」或「同情者」，几乎拿不出证据。好莱坞早在 1947 年就开始审查，拒绝作证的「好莱坞十人」坐了牢，几百名编剧、演员上了黑名单没法工作，卓别林 1952 年也被拒绝回美。1954 年麦卡锡在电视直播的听证会上攻击军方，观众亲眼看到他蛮横的样子，舆论翻转，同年年底参议院正式谴责他。</p><p><b>社会影响：</b>「麦卡锡主义」成了「没有证据、靠扣帽子整人」的代名词。剧作家阿瑟·米勒写了《坩埚》（1953），借 1692 年塞勒姆审巫案影射这场运动。它让美国人看到，恐惧可以让一个民主国家放弃自己的原则。</p>",
+    "isEvent": true,
+    "tags": [
+      "美国历史"
+    ],
+    "aiWritten": true
+  },
+  {
+    "id": "mv102",
+    "zh": "民权运动",
+    "start": 1954,
+    "end": 1968,
+    "color": "#aaaaaa",
+    "region": "美国",
+    "description": "<p><b>起因：</b><a data-ref=\"mv94\">南方重建</a>失败后，南方各州用<a data-ref=\"gl05\">种族隔离法</a>把黑人和白人分开，学校、公交、餐厅、厕所都不能混用，黑人也很难投票。二战中很多黑人上了战场，回来后更不愿忍受。</p><p><b>发生了什么：</b>1954 年最高法院判公立学校种族隔离违宪（布朗案）。1955 年罗莎·帕克斯在蒙哥马利拒绝给白人让座被捕，黑人抵制公交车一年多，年轻牧师马丁·路德·金由此成为领袖。之后有静坐、游行、「自由乘车」，坚持非暴力，常遭警察和暴徒殴打，这些画面上了电视。1963 年约 25 万人参加<a href=\"https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Civil_rights_march_on_Washington%2C_D.C._from_Lincoln_%28cropped%29.jpg/1920px-Civil_rights_march_on_Washington%2C_D.C._from_Lincoln_%28cropped%29.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">向华盛顿进军</a>，金发表《我有一个梦想》。1964 年《民权法案》禁止种族隔离，1965 年《投票权法》保障黑人投票。1965 年马尔科姆·X 遇刺，1968 年金在孟菲斯遇刺。</p><p><b>社会影响：</b>法律上的种族隔离结束了。之后的女性运动、同性恋权利运动都学了它的做法。种族之间的贫富差距和警察暴力问题延续到今天。</p>",
+    "isEvent": true,
+    "tags": [
+      "美国历史"
+    ],
+    "aiWritten": true
   }
 ]
