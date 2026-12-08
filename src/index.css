@@ -288,6 +288,13 @@ body {
   text-overflow: ellipsis;
 }
 
+/* 按标签上色时的图例（标题下面那一行） */
+.m-legend { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-muted); }
+.m-legend.folded { gap: 5px; }
+.m-legend-item { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.m-legend-item i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.m-legend .m-on-n { flex-shrink: 0; }
+
 /* 右侧标签栏 */
 .m-panel {
   position: fixed;
@@ -780,3 +787,10 @@ a.ref-gl:active, a.ref-item:active { background: var(--grid-major); border-radiu
 .card-back { display: block; font-size: 11px; margin: -2px 0 4px; }
 .bar-flash { animation: bar-flash 1.2s ease; }
 @keyframes bar-flash { 0%, 50% { box-shadow: 0 0 0 3px var(--text-muted); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* 标签栏顶部：颜色模式切换 */
+.m-color-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 8px 4px; font-size: 13px; color: var(--text-muted); }
+.m-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--grid-major); }
+.m-seg button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.m-seg button.on { background: var(--text); color: var(--bg); }
+.m-panel-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }

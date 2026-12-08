@@ -52,6 +52,33 @@ const mvTags = m => m.tags?.length ? m.tags : [m.isEvent ? '历史大事件' : '
 const artTags = a => a.tags?.length ? a.tags : ['艺术家']
 const LS_KEY = 'm_tags_v2'   // 2026-11-25 默认改为只选「艺术和设计」，换 key 让旧的选择失效
 
+// 颜色模式（2026-12-08）：art=艺术彩色（流派各自的颜色、事件灰色）；tag=按标签上色
+// 每个标签固定一种颜色，勾选别的标签时不变；没写在这里的新标签按名字从备用色里自动挑
+const COLOR_KEY = 'm_color_v1'
+const LEGEND_KEY = 'm_legend_folded_v1'
+const TAG_COLORS = {
+  '艺术和设计': '#D0745C', '建筑': '#8A7660', '历史大事件': '#6B7280', '艺术相关事件': '#C79A3A',
+  '美国历史': '#3F6FB5', '英国历史': '#8E5AA8', '法国历史': '#2E9A8A',
+  '艺术家': '#D58A9C', '其他人物和团体': '#7FA05A',
+}
+const EXTRA_COLORS = ['#5BA3C9', '#B5823F', '#A05A7A', '#4E8F5A', '#7A6BC0', '#C36A3A']
+function tagColor(t) {
+  if (TAG_COLORS[t]) return TAG_COLORS[t]
+  let h = 0
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0
+  return EXTRA_COLORS[Math.abs(h) % EXTRA_COLORS.length]
+}
+// 一条有几个标签时：只从已勾选的里挑（图例里找得到），国别历史（××历史）→ 艺术和设计 → 侧栏顺序
+const isCountry = t => t.endsWith('历史')
+const tagRank = t => (isCountry(t) ? 0 : t === '艺术和设计' ? 1 : 2 + (TAG_ORDER.includes(t) ? TAG_ORDER.indexOf(t) : 99))
+function colorByTags(tags, on) {
+  const checked = tags.filter(t => on.has(t))
+  const pool = checked.length ? checked : tags   // 对比里可能有没勾选标签的条目
+  return tagColor([...pool].sort((a, b) => tagRank(a) - tagRank(b))[0])
+}
+const loadLS = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
+const saveLS = (k, v) => { try { localStorage.setItem(k, v) } catch { /* 忽略 */ } }
+
 function loadTags() {
   try {
     const v = JSON.parse(localStorage.getItem(LS_KEY))
@@ -79,6 +106,11 @@ export default function MobileView({ movements, artists, glossary }) {
   const pickFrom = useRef('normal')  // 从哪里进的勾选（平时 / 对比中点了「＋」）
   const normalPos = useRef(null)     // 进对比前平时时间轴的位置，退出时放回去
   const [vw, setVw] = useState(() => window.innerWidth)
+  const [colorMode, setColorMode] = useState(() => (loadLS(COLOR_KEY, 'art') === 'tag' ? 'tag' : 'art'))
+  const [legendFolded, setLegendFolded] = useState(() => loadLS(LEGEND_KEY, '0') === '1')
+  const byTag = colorMode === 'tag'
+  useEffect(() => saveLS(COLOR_KEY, colorMode), [colorMode])
+  useEffect(() => saveLS(LEGEND_KEY, legendFolded ? '1' : '0'), [legendFolded])
 
   useEffect(() => {
     try { localStorage.setItem(CMP_KEY, JSON.stringify(picked)) } catch { /* 忽略 */ }
@@ -116,11 +148,11 @@ export default function MobileView({ movements, artists, glossary }) {
       return m ? m.color : autoColor(a.id)
     }
     const mvRow = m => ({ key: m.id, kind: m.isEvent ? 'event' : 'mv', name: m.zh, start: m.start, end: m.end, open: !!m.ongoing,
-      color: m.isEvent ? EVENT_GRAY : m.color, sel: { type: 'movement', data: m } })
+      color: byTag ? colorByTags(mvTags(m), on) : m.isEvent ? EVENT_GRAY : m.color, sel: { type: 'movement', data: m } })
     const personRow = (a, color, nested, keyPrefix = '') => ({ key: keyPrefix + a.id, kind: 'person', nested, name: a.zh,
-      start: a.birth, end: a.death, open: !!a.alive, color, sel: { type: 'artist', data: a } })
+      start: a.birth, end: a.death, open: !!a.alive, color: byTag ? colorByTags(artTags(a), on) : color, sel: { type: 'artist', data: a } })
     return { colorOf, mvRow, personRow }
-  }, [mvMap])
+  }, [mvMap, byTag, on])
 
   // 组装行：流派和人物同时显示时，人物缩进排在自己的流派下面；否则一律按开始年份排
   const rows = useMemo(() => {
@@ -159,6 +191,7 @@ export default function MobileView({ movements, artists, glossary }) {
   }).filter(Boolean).sort((a, b) => a.start - b.start || a.end - b.end), [picked, mvMap, artMap, mk])
 
   const comparing = mode === 'compare'
+  const onList = TAG_ORDER.concat([...on].filter(t => !TAG_ORDER.includes(t))).filter(t => on.has(t))
   const shown = comparing ? cmpRows : rows
 
   // 对比时的比例尺：最早开始到最晚结束，两边各留一点，刚好铺满屏宽
@@ -385,11 +418,25 @@ export default function MobileView({ movements, artists, glossary }) {
           </button>
           </div>
         </div>
+        {byTag && on.size ? (
+          // 按标签上色时，这一行变成图例：色块＋名字，点一下收起成一排色点
+          <div className={'m-on m-legend' + (legendFolded ? ' folded' : '')} onClick={() => setLegendFolded(f => !f)}
+            role="button" aria-label={legendFolded ? '展开图例' : '收起图例'}>
+            {mode === 'pick' && '点名字勾选 · '}
+            {onList.map(t => (
+              <span key={t} className="m-legend-item" title={t}>
+                <i style={{ background: tagColor(t) }} />{!legendFolded && t}
+              </span>
+            ))}
+            <span className="m-on-n"> · {rows.length} 条</span>
+          </div>
+        ) : (
         <div className="m-on" onClick={() => setPanel(true)}>
           {mode === 'pick' && '点名字勾选 · '}
-          {on.size ? TAG_ORDER.concat([...on].filter(t => !TAG_ORDER.includes(t))).filter(t => on.has(t)).join('、') : '未选标签'}
+          {on.size ? onList.join('、') : '未选标签'}
           <span className="m-on-n"> · {rows.length} 条</span>
         </div>
+        )}
         </>
         )}
       </header>
@@ -465,6 +512,13 @@ export default function MobileView({ movements, artists, glossary }) {
               <button className="m-sheet-btn close" onClick={() => setPanel(false)} aria-label="关闭">×</button>
             </div>
             <div className="m-panel-body">
+              <div className="m-color-row">
+                <span>颜色</span>
+                <div className="m-seg" role="radiogroup" aria-label="颜色">
+                  <button role="radio" aria-checked={!byTag} className={!byTag ? 'on' : ''} onClick={() => setColorMode('art')}>艺术彩色</button>
+                  <button role="radio" aria-checked={byTag} className={byTag ? 'on' : ''} onClick={() => setColorMode('tag')}>按标签</button>
+                </div>
+              </div>
               {tagGroups.map(g => (
                 <section key={g.title}>
                   <h3>{g.title}</h3>
@@ -474,6 +528,7 @@ export default function MobileView({ movements, artists, glossary }) {
                         {on.has(t) && <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5" /></svg>}
                       </span>
                       <span className="m-panel-name">{t}</span>
+                      {byTag && <i className="m-panel-dot" style={{ background: tagColor(t) }} />}
                       <span className="m-panel-n">{n}</span>
                     </button>
                   ))}
