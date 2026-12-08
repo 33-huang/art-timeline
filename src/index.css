@@ -532,10 +532,10 @@ body {
   position: relative;
   cursor: pointer;
   border-bottom: 1px solid var(--grid-minor);
-  /* 每 50 年一条竖线，第一条在 1600 */
+  /* 每 50 年一条竖线，第一条在 800（起点，= PAD 12px）*/
   background-image: linear-gradient(to right, var(--grid-major) 1px, transparent 1px);
   background-size: 150px 100%;
-  background-position: 72px 0;
+  background-position: 12px 0;
   -webkit-tap-highlight-color: transparent;
 }
 .tl-track:active { background-color: var(--grid-minor); }

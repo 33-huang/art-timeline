@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 
-const MIN_YEAR    = 1580
+const MIN_YEAR    = 800
 const MAX_YEAR    = 2030
 const PX_PER_YEAR = 4.5
 const TOP_PAD     = 20

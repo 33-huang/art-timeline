@@ -11,7 +11,7 @@ import { makeResolver } from '../lib/refs'
 // 手机视图：时间轴全宽、可横向滑动，名字在每条轴上方、不跟着左右滑。
 // 右上角标签决定显示哪些条目；点名字=时间轴滑到它的位置，点轴上那一行=弹出卡片。只读。
 // 对比（2026-12-03）：右上角「对比」图标 → 勾选几条 → 只显示这几条，比例尺自动缩放到刚好装下，方便比长短。
-const MIN_YEAR = 1580
+const MIN_YEAR = 800
 const MAX_YEAR = 2030
 const PX = 3                 // 每年多少像素
 const PAD = 12               // 时间轴左右留白
@@ -23,7 +23,7 @@ function autoColor(id) {
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
   return ORPHAN_PALETTE[Math.abs(h) % ORPHAN_PALETTE.length]
 }
-// 平时的比例尺：1580–2030，每年 3px，可以左右滑
+// 平时的比例尺：800–2030，每年 3px，可以左右滑
 const NORMAL = { min: MIN_YEAR, max: MAX_YEAR, px: PX, pad: PAD, width: AXIS_W, step: 50 }
 const xIn = (sc, yr) => sc.pad + (Math.min(Math.max(yr, sc.min), sc.max) - sc.min) * sc.px
 const xOf = yr => xIn(NORMAL, yr)
