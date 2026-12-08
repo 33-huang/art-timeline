@@ -1847,5 +1847,19 @@
       "法国历史"
     ],
     "aiWritten": true
+  },
+  {
+    "id": "mv125",
+    "zh": "布杂艺术",
+    "start": 1850,
+    "end": 1925,
+    "color": "#D4924A",
+    "region": "法国",
+    "description": "<p>19 世纪中叶到 20 世纪初主导欧美官方建筑的风格，源自巴黎国立美术学院（École des Beaux-Arts）。它的做法是：用古希腊、古罗马和文艺复兴的古典语法，盖最气派的公共建筑——图书馆、车站、博物馆、歌剧院。</p><p><b>为什么出现</b></p><ul><li>巴黎美术学院当时是世界建筑教育的中心，训练严格：先学透经典、柱式和构图，再做设计，毕业生各国抢着要。</li><li>19 世纪后半欧美城市扩张，政府和富人有钱、也有意愿盖体面的公共建筑，需要一种公认「高级」的样式。</li><li>钢结构等新技术已经有了，但新建筑该长什么样还没定论，古典外壳是最稳妥的选择。</li></ul><p><b>发展阶段</b></p><ul><li><b>法国成型（1850–1870 年代）：</b>拿破仑三世时期巴黎大兴土木，代表作是<a href=\"https://upload.wikimedia.org/wikipedia/commons/d/dc/Paris_Opera_full_frontal_architecture%2C_May_2009.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">巴黎歌剧院（加尼叶宫）</a>（1875）。</li><li><b>传到美国（1880–1900 年代）：</b>美国建筑师留学巴黎、学成回国，波士顿公共图书馆（1895）等建筑出现；1893 年芝加哥世界博览会的「白城」让全美看到整片古典建筑群的样子，并引出<a data-ref=\"gl16\">城市美化运动</a>。</li><li><b>全盛与收尾（1900–1920 年代）：</b><a href=\"https://upload.wikimedia.org/wikipedia/commons/d/d6/France-000296_-_Paris%27_Grand_Palais_%2814525102530%29.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">巴黎大皇宫</a>（1900）、<a href=\"https://upload.wikimedia.org/wikipedia/commons/e/ee/New_York_Public_Library_-_Main_Branch_%2851396225599%29.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">纽约公共图书馆</a>（1911）、<a href=\"https://upload.wikimedia.org/wikipedia/commons/7/71/Image-Grand_central_Station_Outside_Night_2.jpg\" data-ext target=\"_blank\" rel=\"noreferrer\">纽约中央车站</a>（1913）相继落成；一战后现代主义兴起，它被视为繁复守旧，逐渐退场。</li></ul><p><b>流派特征（看建筑时看什么）</b></p><ul><li><b>对称和轴线：</b>立面左右对称，平面沿中轴线展开，先给人一个宏大的第一印象。</li><li><b>古典零件齐全：</b>柱式、三角楣、拱券、圆顶、栏杆，都是从古罗马和文艺复兴借来的，按规矩组合。</li><li><b>石材立面、装饰繁复：</b>雕塑、花环、铭文布满墙面，但都排在规矩的位置上。</li><li><b>仪式感的动线：</b>大台阶、门厅、中央大楼梯，进门的过程本身就是一场仪式。</li><li><b>新技术藏在古典外壳里：</b>内部用钢结构和新材料，外面包一层古典石皮。</li></ul><p><b>代表人物和作品</b></p><ul><li>夏尔·加尼叶：巴黎歌剧院（1875）</li><li>理查德·莫里斯·亨特：美国最早在巴黎美术学院受训的建筑师，为范德比尔特家族盖豪宅</li><li>麦金、米德与怀特事务所：波士顿公共图书馆（1895）</li><li>卡雷尔与黑斯廷斯：纽约公共图书馆（1911）</li></ul><p><b>后来影响了谁</b></p><ul><li>它定的「公共建筑就该体面、古典」，成了欧美市政建筑的默认样式，各国的大学、银行、使馆建筑都受它影响。</li><li>城市美化运动把它的思路从单栋建筑扩到整个城市规划。</li><li>现代主义正是反对它起家的：嫌它只重外表、不顾功能，这场争论定了 20 世纪建筑的方向。</li></ul>",
+    "isEvent": false,
+    "tags": [
+      "建筑"
+    ],
+    "aiWritten": true
   }
 ]
