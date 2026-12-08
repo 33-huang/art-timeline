@@ -172,5 +172,33 @@
     "en": "Clovis I, the Franks",
     "description": "<p>法兰克人是日耳曼人的一支。481 年克洛维成为国王，统一法兰克各部，打败<a data-ref=\"gl23\">高卢</a>地区的罗马残余势力，建立墨洛温王朝，定都巴黎。他改信天主教，让法兰克人和罗马教会结成同盟。</p><p>「法兰西」这个名字就来自「法兰克」。751 年宫相丕平篡位，建立加洛林王朝，他的儿子就是<a data-ref=\"mv149\">查理曼</a>。</p>",
     "aiWritten": true
+  },
+  {
+    "id": "gl25",
+    "zh": "干草市场事件",
+    "en": "Haymarket Affair",
+    "description": "<p>1886 年，美国工人为争取每天八小时工作制举行大规模罢工。芝加哥的一场工人集会演变成暴力冲突，随后多名劳工运动人士被判刑。这一事件成为国际工人运动的重要象征，也是五一国际劳动节的历史来源之一。</p><p><a href=\"https://www.chicagohistory.org/john-peter-altgeld/\" data-ext target=\"_blank\" rel=\"noreferrer\">1886 年历史插画（芝加哥历史博物馆）</a></p>",
+    "aiWritten": true
+  },
+  {
+    "id": "gl26",
+    "zh": "纽约大都会艺术博物馆",
+    "en": "Metropolitan Museum of Art",
+    "description": "<p>1870 年创立，1872 年向公众开放。随着富豪们购买和捐赠艺术品，它逐渐成为世界上重要的综合性艺术博物馆之一。1880 年迁至曼哈顿上东区第五大道、中央公园旁的现址。</p><p><a href=\"https://www.metmuseum.org/perspectives/history-of-the-met\" data-ext target=\"_blank\" rel=\"noreferrer\">1880 年博物馆外观（博物馆官网）</a></p>",
+    "aiWritten": true
+  },
+  {
+    "id": "gl27",
+    "zh": "芝加哥大火",
+    "en": "Great Chicago Fire",
+    "description": "<p>1871 年 10 月，芝加哥发生大火，大面积木结构建筑被烧毁。灾后重建吸引了建筑师，并推动了防火材料的应用。后来随着商业发展、地价上涨和新型建筑结构的发展，建筑开始向高空发展，逐渐形成<a data-ref=\"mv34\">芝加哥建筑学派</a>。</p><p><a href=\"https://www.loc.gov/item/2004682763/\" data-ext target=\"_blank\" rel=\"noreferrer\">1871 年大火后的城市废墟照片（美国国会图书馆）</a></p>",
+    "aiWritten": true
+  },
+  {
+    "id": "gl28",
+    "zh": "进步时代",
+    "en": "Progressive Era",
+    "description": "<p>约 1890 年代至 1920 年代，美国为解决镀金时代的企业垄断、贫富差距、政治腐败和恶劣劳动条件而展开社会改革。主要改革包括限制垄断、加强食品安全监管、改善劳动条件和推动女性选举权。政府逐渐加强对经济和社会问题的监管。</p><p><a href=\"https://www.loc.gov/pictures/item/2013648100/\" data-ext target=\"_blank\" rel=\"noreferrer\">1913 年女性争取选举权的游行照片（美国国会图书馆）</a></p>",
+    "aiWritten": true
   }
 ]
