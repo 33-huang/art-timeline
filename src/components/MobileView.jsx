@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { MovementView, ArtistView } from './detail/PublicViews'
 import { ViewStyleContext } from './detail/viewStyle'
 import { sMobile } from './detail/styles'
@@ -7,6 +7,8 @@ import { spanText } from '../lib/dataStore'
 import GlossaryCard from './Glossary'
 import { RefContext } from './detail/refContext'
 import { makeResolver } from '../lib/refs'
+import MobileSearch from './MobileSearch'
+import { useHashId } from '../lib/itemLink'
 
 // 手机视图：时间轴全宽、可横向滑动，名字在每条轴上方、不跟着左右滑。
 // 右上角标签决定显示哪些条目；点名字=时间轴滑到它的位置，点轴上那一行=弹出卡片。只读。
@@ -94,6 +96,9 @@ export default function MobileView({ movements, artists, glossary }) {
   const [panel, setPanel] = useState(false)   // 右侧标签栏
   const [zoom, setZoom] = useState(null)      // 简介里点了带图的词：{ src, title, page }
   const [glStack, setGlStack] = useState([])  // 名词解释小卡片（可层层点进去，有返回）
+  const [search, setSearch] = useState(false)  // 搜索页开着没
+  const [query, setQuery] = useState('')       // 上次搜的字，再打开搜索时还在
+  const [scope, setScope] = useState('name')   // name=条目（只搜名字），all=全文
   const vRef = useRef(null)      // 上下滚动区（名字列和时间轴一起动）
   const hRef = useRef(null)      // 左右滚动区（只有时间轴）
   const rulerRef = useRef(null)  // 顶部年份刻度，跟着 hRef 横移
@@ -251,6 +256,8 @@ export default function MobileView({ movements, artists, glossary }) {
     setMode('compare')
   }
   function exitCompare() { setMode('normal') }
+  // 对比页底栏「清空对比」：全部取消，回到进对比前的位置
+  function clearCompare() { setPicked([]); exitCompare() }
   const togglePick = id => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]))
   function unpick(id) {
     const next = picked.filter(x => x !== id)
@@ -357,6 +364,29 @@ export default function MobileView({ movements, artists, glossary }) {
   }
 
   const open = sel => { touchedRef.current = sel.data.id; setStack([sel]) }
+  // 按编号打开（搜索结果、条目链接）：流派/人物弹底部卡片、时间轴滑过去；名词解释弹小卡片
+  function openById(id) {
+    const r = resolveRef(id)
+    if (!r) return false
+    setSearch(false)
+    if (r.type === 'glossary') { setStack([]); setGlStack([r.data]); return true }
+    setGlStack([])
+    open({ type: r.type, data: r.data })
+    locateItem(id)
+    return true
+  }
+  // 网址里带 #id=编号：打开那一条（名词解释晚一点才读到，读到了再开）
+  const [hashId, hashDone] = useHashId()
+  useEffect(() => {
+    if (!hashId) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 跟着网址变（外部来源）
+    if (openById(hashId) || glossary.length) hashDone()   // 编号写错就算了
+  }, [hashId, resolveRef]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 搜索结果的色点：和时间轴上一样的颜色
+  const searchColor = useCallback((d, type) => {
+    if (type === 'movement') return byTag ? colorByTags(mvTags(d), on) : d.isEvent ? EVENT_GRAY : d.color
+    return byTag ? colorByTags(artTags(d), on) : mk.colorOf(d)
+  }, [byTag, on, mk])
   const push = sel => setStack(st => [...st, sel])
   const back = () => setStack(st => st.slice(0, -1))
   const close = () => setStack([])
@@ -403,6 +433,11 @@ export default function MobileView({ movements, artists, glossary }) {
         <div className="m-head-row">
           <div className="m-title">{mode === 'pick' ? '选择要对比的条目' : '知识时间轴'}</div>
           <div className="m-head-btns">
+          {mode === 'normal' && (
+            <button className="m-tag-btn" onClick={() => setSearch(true)} aria-label="搜索">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            </button>
+          )}
           {mode === 'normal' && (
             <button className="m-tag-btn" onClick={picked.length >= 2 ? startCompare : startPick} aria-label="对比">
               {cmpIcon}
@@ -490,6 +525,7 @@ export default function MobileView({ movements, artists, glossary }) {
       {comparing && (
         <div className="m-pickbar">
           <span className="m-pickbar-n">对比 {cmpRows.length} 条</span>
+          <button className="m-text-btn" onClick={clearCompare}>清空对比</button>
           <button className="m-pickbar-go" onClick={startPick}>显示全部 · 加选</button>
         </div>
       )}
@@ -568,6 +604,12 @@ export default function MobileView({ movements, artists, glossary }) {
             </div>
           </div>
         </>
+      )}
+
+      {search && (
+        <MobileSearch movements={movements} artists={artists} glossary={glossary} colorOf={searchColor}
+          query={query} setQuery={setQuery} scope={scope} setScope={setScope}
+          onPick={openById} onClose={() => setSearch(false)} />
       )}
 
       {glStack.length > 0 && (

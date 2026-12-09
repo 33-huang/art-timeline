@@ -8,6 +8,7 @@ import MobileView from './components/MobileView'
 import GlossaryCard from './components/Glossary'
 import { RefContext } from './components/detail/refContext'
 import { makeResolver } from './lib/refs'
+import { useHashId } from './lib/itemLink'
 
 // 屏宽 ≤ 700px 用手机视图（只读列表 + 底部弹卡）
 const MOBILE_MQ = '(max-width: 700px)'
@@ -228,6 +229,24 @@ export default function App() {
     if (r.type === 'glossary') setGlPop(p => ({ ...p, stack: [...p.stack, r.data] }))
     else { setGlPop(null); navigateTo(r) }
   }
+
+  // 网址里带 #id=编号（条目链接）：电脑版固定那一条的卡片、时间轴滚过去；名词解释在屏幕上方弹浮框
+  // 手机版由 MobileView 自己处理
+  const [hashId, hashDone] = useHashId()
+  useEffect(() => {
+    if (!hashId || isMobile || !movements || !artists) return
+    const r = resolveRef(hashId)
+    if (r?.type === 'glossary') {
+      const left = Math.max(8, window.innerWidth / 2 - 180)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 跟着网址变（外部来源）
+      setGlPop({ stack: [r.data], anchor: { left, right: left, top: 70, bottom: 70 } })
+    } else if (r) {
+      navigateTo(r)
+      // 刚打开页面时时间轴还在排版，第一次滚动会落空，过一会儿再滚一次
+      setTimeout(() => scrollToBar((r.type === 'movement' ? 'm:' : 'a:') + r.data.id), 600)
+    }
+    if (r || glossary.length) hashDone()   // 名词解释晚一点才读到，读到了再开；编号写错就算了
+  }, [hashId, resolveRef, isMobile]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 高亮用的 activeId：固定 > hover
   const activeId = pinnedId || hoveredId
